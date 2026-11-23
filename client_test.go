@@ -2,6 +2,7 @@ package rustpbxgo
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -339,4 +340,38 @@ func TestConcurrentInviteAndShutdown(t *testing.T) {
 	time.Sleep(300 * time.Millisecond)
 	_ = c.Shutdown()
 	wg.Wait()
+}
+
+func TestMediaPassOptionControlWsJSON(t *testing.T) {
+	opt := MediaPassOption{
+		UseControlWs:     true,
+		InputSampleRate:  16000,
+		OutputSampleRate: 16000,
+		PacketSize:       640,
+		Ptime:            20,
+	}
+	data, err := json.Marshal(opt)
+	if err != nil {
+		t.Fatalf("marshal MediaPassOption: %v", err)
+	}
+
+	var got map[string]any
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatalf("unmarshal MediaPassOption: %v", err)
+	}
+	if got["useControlWs"] != true {
+		t.Fatalf("useControlWs missing/false: %s", data)
+	}
+	if _, ok := got["url"]; ok {
+		t.Fatalf("url must be omitted when only useControlWs is set: %s", data)
+	}
+
+	// The classic dial-out form still serializes the URL.
+	data, err = json.Marshal(MediaPassOption{URL: "ws://media.example/audio"})
+	if err != nil {
+		t.Fatalf("marshal URL MediaPassOption: %v", err)
+	}
+	if !strings.Contains(string(data), `"url":"ws://media.example/audio"`) {
+		t.Fatalf("url missing from dial-out form: %s", data)
+	}
 }

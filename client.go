@@ -724,8 +724,14 @@ type CallOption struct {
 
 // MediaPassOption configures media pass-through, routing audio via an external WebSocket server
 type MediaPassOption struct {
-	// URL is the WebSocket server URL (e.g. "ws://localhost:8080/")
-	URL string `json:"url"`
+	// URL is the WebSocket server URL (e.g. "ws://localhost:8080/"). Optional
+	// when UseControlWs is true.
+	URL string `json:"url,omitempty"`
+	// UseControlWs reuses the call's existing control WebSocket (e.g.
+	// /call/sip) instead of dialing URL. No second WebSocket connection is
+	// opened: client binary frames are buffered and played at Ptime, and call
+	// audio is emitted on the same WebSocket as raw PCM binary chunks.
+	UseControlWs bool `json:"useControlWs,omitempty"`
 	// InputSampleRate is the sample rate of audio received from the WebSocket
 	InputSampleRate int `json:"inputSampleRate"`
 	// OutputSampleRate is the sample rate of audio sent to the WebSocket server
