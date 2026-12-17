@@ -375,3 +375,32 @@ func TestMediaPassOptionControlWsJSON(t *testing.T) {
 		t.Fatalf("url missing from dial-out form: %s", data)
 	}
 }
+
+// TestCallOptionSamplerateJSON: the call-level pipeline sample rate serializes
+// as `sampleRate` and is omitted when unset.
+func TestCallOptionSamplerateJSON(t *testing.T) {
+	data, err := json.Marshal(CallOption{Samplerate: 8000})
+	if err != nil {
+		t.Fatalf("marshal CallOption: %v", err)
+	}
+	if !strings.Contains(string(data), `"sampleRate":8000`) {
+		t.Fatalf("sampleRate missing from CallOption JSON: %s", data)
+	}
+
+	data, err = json.Marshal(CallOption{})
+	if err != nil {
+		t.Fatalf("marshal default CallOption: %v", err)
+	}
+	if strings.Contains(string(data), "sampleRate") {
+		t.Fatalf("sampleRate must be omitted when unset: %s", data)
+	}
+
+	// Round-trips through the server's camelCase decoding.
+	var opt CallOption
+	if err := json.Unmarshal([]byte(`{"sampleRate":8000}`), &opt); err != nil {
+		t.Fatalf("unmarshal sampleRate: %v", err)
+	}
+	if opt.Samplerate != 8000 {
+		t.Fatalf("sampleRate did not round-trip: %+v", opt)
+	}
+}

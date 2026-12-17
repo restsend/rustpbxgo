@@ -720,6 +720,11 @@ type CallOption struct {
 	EnableIceLite bool `json:"enableIceLite,omitempty"`
 	// RingbackDetection configures ringback tone detection (busy tone, human voice, etc.)
 	RingbackDetection *RingbackDetectionOption `json:"ringbackDetection,omitempty"`
+	// Samplerate is the call's internal pipeline sample rate in Hz. 8000 runs
+	// the whole pipeline (subscribe output, recording, monitor taps,
+	// VAD/denoise/AGC/ASR input and the media-pass uplink) at 8 kHz; anything
+	// else uses the 16 kHz default. Only 8000 and 16000 are accepted.
+	Samplerate uint32 `json:"sampleRate,omitempty"`
 }
 
 // MediaPassOption configures media pass-through, routing audio via an external WebSocket server
